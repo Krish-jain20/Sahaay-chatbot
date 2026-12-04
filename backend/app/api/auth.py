@@ -55,7 +55,7 @@ def current_user(
 ) -> User:
     verifier: TokenVerifier | None = getattr(request.app.state, "verifier", None)
     if verifier is None:
-        if get_settings().auth_required:
+        if get_settings().sign_in_required:
             raise HTTPException(503, "Sign-in is not configured")
         return User(id="dev-user", is_anonymous=True)
     if creds is None:

@@ -16,3 +16,14 @@ def test_good_and_empty_supabase_url():
         == "https://abc.supabase.co"
     )
     assert Settings(supabase_url="", _env_file=None).supabase_url == ""
+
+
+def test_sign_in_required_follows_supabase_unless_set(monkeypatch):
+    monkeypatch.delenv("AUTH_REQUIRED", raising=False)
+    assert Settings(supabase_url="", _env_file=None).sign_in_required is False
+    assert Settings(supabase_url="https://abc.supabase.co", _env_file=None).sign_in_required is True
+    assert Settings(supabase_url="", auth_required=True, _env_file=None).sign_in_required is True
+    assert (
+        Settings(supabase_url="https://abc.supabase.co", auth_required=False, _env_file=None).sign_in_required
+        is False
+    )

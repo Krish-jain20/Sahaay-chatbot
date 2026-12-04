@@ -37,7 +37,8 @@ cd frontend && pnpm install && pnpm dev
 ```
 
 With no keys at all the app runs on an offline stub model and an in-memory store, which is enough to try
-every page. If `pnpm install` stops on "minimum release age", the lockfile has packages newer than your
+every page. Without `SUPABASE_URL` there is no sign-in, so the backend uses one shared local user (set
+`AUTH_REQUIRED=true` to refuse that, for example on a public server). If `pnpm install` stops on "minimum release age", the lockfile has packages newer than your
 pnpm's cooling-off window: wait a day or run `pnpm install --config.minimumReleaseAge=0`.
 
 ### Settings (two files, neither is committed)
