@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     catalog_refresh_seconds: int = 60  # how often service cards are re-read from Supabase
     data_dir: Path = REPO_ROOT / "data"
     cors_origins: list[str] = ["http://localhost:3000"]
+    # Also allow the frontend on any local port (Next moves to 3001 if 3000 is busy) or via 127.0.0.1.
+    # Only loopback addresses match. Set CORS_ORIGIN_REGEX= (empty) to turn this off.
+    cors_origin_regex: str = r"^http://(localhost|127\.0\.0\.1)(:\d+)?$"
 
     @field_validator("supabase_url")
     @classmethod

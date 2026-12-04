@@ -4,14 +4,21 @@ import type { WebCardData } from "@/lib/types";
 
 async function authed(path: string, init: RequestInit = {}): Promise<Response> {
   const token = await getAccessToken();
-  return fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...init.headers,
-    },
-  });
+  try {
+    return await fetch(`${API_URL}${path}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...init.headers,
+      },
+    });
+  } catch {
+    // Network failure (backend not running, wrong NEXT_PUBLIC_API_URL, or CORS). Answer like a failed
+    // request so each page shows its own "could not load" message instead of crashing.
+    console.warn(`Sahaay: cannot reach the backend at ${API_URL}. Is it running?`);
+    return new Response(null, { status: 503, statusText: "Backend unreachable" });
+  }
 }
 
 export interface SavedFact {
