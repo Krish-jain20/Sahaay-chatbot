@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -36,6 +37,10 @@ async def lifespan(app: FastAPI):
         else MemoryStore()
     )
     app.state.verifier = auth.TokenVerifier(settings.supabase_url) if settings.supabase_url else None
+    if app.state.verifier is None and not settings.sign_in_required:
+        logging.getLogger(__name__).warning(
+            "SUPABASE_URL is not set: running without sign-in, every visitor shares one local user"
+        )
     refresher = (
         asyncio.create_task(keep_fresh(app, source, settings.catalog_refresh_seconds))
         if source.uses_database

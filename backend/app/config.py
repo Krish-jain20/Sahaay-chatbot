@@ -25,7 +25,9 @@ class Settings(BaseSettings):
     supabase_anon_key: str = ""
     supabase_secret_key: str = ""
     database_url: str = ""  # Postgres connection string; empty keeps conversation state in memory
-    auth_required: bool = True
+    # None (the default) means: require sign-in only when Supabase is configured. With no SUPABASE_URL
+    # there is no way to sign in, so local runs use a single dev user. Set AUTH_REQUIRED=true to force it.
+    auth_required: bool | None = None
     freshness_days: int = 90
     catalog_refresh_seconds: int = 60  # how often service cards are re-read from Supabase
     data_dir: Path = REPO_ROOT / "data"
@@ -41,6 +43,10 @@ class Settings(BaseSettings):
                 "(not just the project id)"
             )
         return v
+
+    @property
+    def sign_in_required(self) -> bool:
+        return self.auth_required if self.auth_required is not None else bool(self.supabase_url)
 
 
 @lru_cache
